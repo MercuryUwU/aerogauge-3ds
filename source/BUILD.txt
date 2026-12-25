@@ -1,0 +1,16 @@
+AeroGauge (USA) 3DS v1.0 build (Linux) - from-scratch recomp, no decomp exists
+ROM: NAGE rev 0, 8 MB, md5 72c7ffcea6c1430616867616f5e9d51a, XXH3 0x89ea0690f3e22201. Not included, nor is code made from it.
+Layout: entry 0x80000400, one code segment at ROM 0x1000 (CPU text to 0x8007BE00), no overlays; F3DEX 1.23,
+standard libaudio aspMain (text 0x8007E730, ROM 0x7F330), EEPROM 4k saves.
+1. Libraries: N64Recomp/N64ModernRuntime cdf5abb and oneup03/rt64-3ds 7cfc856 with their submodules, in lib/;
+   git apply lib-patches/<name>-from-<commit>.patch in each (all patches of the 1080 and 007 ports plus this port's).
+   In lib/N64ModernRuntime/N64Recomp: git am <rt64-3ds>/nmr-patches/n64recomp/*.patch (not apply.sh, which would add the runtime patches twice).
+2. Build N64Recomp + RSPRecomp from lib/N64ModernRuntime/N64Recomp (host cmake).
+3. rom.z64 next to config/. Symbols: spimdisasm -> tools/main_funcs.csv, shygoo/n64sym -> tools/n64sym.txt,
+   tools/gen_syms.py -> config/aerogauge.syms.toml. Then N64Recomp aerogauge.toml, RSPRecomp aspMain.toml,
+   platform/3ds/fix_generated.sh build/RecompiledFuncs.
+4. cmake -S platform/3ds -B build-3ds -G Ninja -DCMAKE_BUILD_TYPE=Release
+   -DCMAKE_TOOLCHAIN_FILE=<abs>/lib/rt64-3ds/cmake/devkitARM-3ds.cmake ; ninja -C build-3ds AeroGauge3DS_cia
+   (devkitARM r66, libctru 2.6.2)
+Test-only options: AEROGAUGE_AUTODRIVE, AEROGAUGE_AUDIO_TRACE, AEROGAUGE_AUDIO_GUARD_LOG_ONLY.
+tools/*.sh and tests/ run the build in the Azahar emulator; they expect this folder at /home/user/ag and Azahar in /tmp (edit the paths at the top).

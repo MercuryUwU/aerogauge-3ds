@@ -1,0 +1,13 @@
+# N64Recomp config: AeroGauge (USA, NAGE), from scratch (symbols from
+# spimdisasm's function analysis + n64sym's libultra names).
+[input]
+entrypoint = 0x80000400
+symbols_file_path = "aerogauge.syms.toml"
+rom_file_path = "../rom.z64"
+output_func_path = "../build/RecompiledFuncs"
+functions_per_output_file = 100
+
+[patches]
+stubs = []
+ignored = []
+instruction = []

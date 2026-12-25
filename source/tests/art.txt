@@ -1,0 +1,2 @@
+300 6 START
+330 SHOT x

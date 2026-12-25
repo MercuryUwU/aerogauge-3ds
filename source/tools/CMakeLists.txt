@@ -1,0 +1,17 @@
+# Headless PC test build: cmake -S tools -B build-host -G Ninja
+cmake_minimum_required(VERSION 3.20)
+project(aerogauge_host C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(G "${CMAKE_CURRENT_LIST_DIR}/..")
+set(NMR "${G}/lib/N64ModernRuntime")
+set(RECOMP_NO_MODS ON CACHE BOOL "" FORCE)
+add_subdirectory(${NMR} ${CMAKE_BINARY_DIR}/nmr)
+file(GLOB FUNCS CONFIGURE_DEPENDS ${G}/build/RecompiledFuncs/*.c)
+add_library(gamefuncs STATIC ${FUNCS} ${G}/build/rsp/aspMain.cpp)
+target_include_directories(gamefuncs PRIVATE ${G}/build/RecompiledFuncs ${NMR}/N64Recomp/include ${NMR}/librecomp/include ${NMR}/ultramodern/include)
+target_compile_options(gamefuncs PRIVATE -O1 -g -fno-strict-aliasing -w -msse4.1
+    "$<$<COMPILE_LANGUAGE:C>:SHELL:-Wno-error=implicit-function-declaration -DRT64_3DS_PREEMPT_CHECK\\(r\\)=>")
+add_executable(aerogauge_host main_host.cpp ${G}/platform/3ds/recomp_api_3ds.cpp ${G}/platform/3ds/game_hooks_3ds.cpp)
+target_include_directories(aerogauge_host PRIVATE ${G}/build/RecompiledFuncs ${NMR}/N64Recomp/include)
+target_compile_options(aerogauge_host PRIVATE -g)
+target_link_libraries(aerogauge_host PRIVATE gamefuncs librecomp ultramodern pthread)
